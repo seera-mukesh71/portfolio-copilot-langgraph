@@ -33,3 +33,5 @@ dist/
 *.db
 *.sqlite
 checkpoints.db
+# Streamlit local secrets
+.streamlit/secrets.toml
