@@ -38,13 +38,20 @@ VIEW_COLORS = {"bullish": GREEN, "bearish": RED, "neutral": GREY}
 st.markdown(
     """
 <style>
-  .block-container {padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1400px;}
+  /* leave room for Streamlit's fixed top toolbar so the title isn't clipped */
+  .block-container {padding-top: 4.5rem; padding-bottom: 3rem; max-width: 1400px;}
   footer {visibility: hidden;}
   h1, h2, h3 {letter-spacing: -0.01em;}
 
+  /* fixed-width sidebar: hide the drag-to-resize handle (collapse button still works) */
+  section[data-testid="stSidebar"][aria-expanded="true"] {
+    width: 300px !important; min-width: 300px !important; max-width: 300px !important;
+  }
+  section[data-testid="stSidebar"] div[style*="col-resize"] {display: none !important; pointer-events: none !important;}
+
   .hero {display:flex; justify-content:space-between; align-items:flex-end; gap:1rem;
          flex-wrap:wrap; margin-bottom: 1.2rem;}
-  .hero h1 {font-size: 2rem; margin: 0; padding: 0; font-weight: 700;}
+  .hero h1 {font-size: 2rem; line-height: 1.25; margin: 0; padding: 0; font-weight: 700;}
   .hero p {color: #94a3b8; margin: .25rem 0 0 0; font-size: .95rem;}
 
   .pill {display:inline-flex; align-items:center; gap:.35rem; padding: .18rem .65rem;
@@ -53,10 +60,15 @@ st.markdown(
          border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); white-space:nowrap;}
   .dot {width:.45rem; height:.45rem; border-radius:50%; background: var(--c);}
 
-  .kpi {background:#131c2e; border:1px solid #1e293b; border-radius:14px; padding: 1rem 1.15rem;}
-  .kpi .label {color:#94a3b8; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em;}
-  .kpi .value {font-size:1.55rem; font-weight:700; margin-top:.2rem; font-variant-numeric: tabular-nums;}
-  .kpi .sub {font-size:.8rem; margin-top:.15rem; color:#94a3b8;}
+  .kpi {background:#131c2e; border:1px solid #1e293b; border-radius:14px; padding: .9rem 1rem;
+        height: 100%; min-width: 0;}
+  .kpi .label {color:#94a3b8; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em;
+               white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  /* numbers always stay on one line and shrink with the card width */
+  .kpi .value {font-size: clamp(1rem, 1.45vw, 1.5rem); line-height:1.3; font-weight:700; margin-top:.3rem;
+               font-variant-numeric: tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .kpi .sub {font-size:.78rem; margin-top:.2rem; color:#94a3b8;
+             white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 
   .agent {background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:.9rem 1rem; height:100%;}
   .agent .head {display:flex; justify-content:space-between; align-items:center; margin-bottom:.55rem;}
@@ -350,11 +362,11 @@ try:
     k = st.columns(5)
     k[0].markdown(kpi("Equity", money(equity), f"{money(day_change, signed=True)} ({day_pct:+.2f}%) today",
                       None), unsafe_allow_html=True)
-    k[1].markdown(kpi("Cash", money(account.cash)), unsafe_allow_html=True)
-    k[2].markdown(kpi("Buying power", money(account.buying_power)), unsafe_allow_html=True)
+    k[1].markdown(kpi("Cash", money(account.cash), f"{(to_float(account.cash) / equity * 100) if equity else 0:.0f}% of equity"), unsafe_allow_html=True)
+    k[2].markdown(kpi("Buying power", money(account.buying_power), "incl. margin"), unsafe_allow_html=True)
     k[3].markdown(kpi("Open P/L", money(open_pl, signed=True), f"across {len(positions)} position(s)",
                       GREEN if open_pl >= 0 else RED), unsafe_allow_html=True)
-    k[4].markdown(kpi("Invested", f"{(gross / equity * 100) if equity else 0:.1f}%", f"{money(gross)} gross exposure"),
+    k[4].markdown(kpi("Invested", f"{(gross / equity * 100) if equity else 0:.1f}%", f"{money(gross)} in positions"),
                   unsafe_allow_html=True)
 except Exception as e:
     account, positions, equity = None, [], 0.0
