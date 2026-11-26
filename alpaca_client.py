@@ -127,8 +127,8 @@ def get_recent_news(symbol: str, limit: int = 5):
     request = NewsRequest(symbols=symbol, limit=limit)
     news_set = news_client.get_news(request)
 
-    # NewsSet behaves like a dict keyed by symbol, similar to bars
-    articles = news_set.data.get(symbol, []) if hasattr(news_set, "data") else list(news_set)
+    # NewsSet.data is keyed by "news" (not by symbol, unlike bars)
+    articles = news_set.data.get("news", []) if hasattr(news_set, "data") else list(news_set)
 
     return [
         {"headline": a.headline, "summary": a.summary, "created_at": str(a.created_at)}

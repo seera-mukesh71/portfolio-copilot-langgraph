@@ -1,7 +1,7 @@
 # memory.py
 import weaviate
 from weaviate.classes.init import Auth
-from weaviate.classes.config import Property, DataType
+from weaviate.classes.config import Configure, Property, DataType
 from datetime import datetime, timezone
 
 from config import WEAVIATE_URL, WEAVIATE_API_KEY
@@ -29,6 +29,10 @@ def ensure_schema():
 
     client.collections.create(
         name="TradeDecision",
+        # Weaviate-hosted embeddings so hybrid()/semantic search can vectorize queries
+        vector_config=Configure.Vectors.text2vec_weaviate(
+            source_properties=["symbol", "view", "side", "rationale", "outcome"],
+        ),
         properties=[
             Property(name="symbol", data_type=DataType.TEXT),
             Property(name="view", data_type=DataType.TEXT),
